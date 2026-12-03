@@ -6,7 +6,7 @@ root=Path(__file__).parent
 jdk=Path(os.environ['JAVA_LAB_JDK'])/'bin'
 checks=[]
 with tempfile.TemporaryDirectory() as tmp:
- for i,main in enumerate(['HelloWorld','WerewolfGame','Test','ShapeApp','CookingApp','AttendanceApp','Agricultural','Panda'],1):
+ for i,main in enumerate(['HelloWorld','WerewolfGame','Test','ShapeApp','CookingApp','Test','Agricultural','Panda'],1):
   p=root/f'expt{i:02d}'; out=Path(tmp)/str(i); out.mkdir()
   def run(cmd,stdin=''):
    result=subprocess.run(cmd,input=stdin,text=True,capture_output=True,timeout=15)
@@ -35,7 +35,9 @@ with tempfile.TemporaryDirectory() as tmp:
    assert '无效选票' in app(args=['王五'])
   if i==6:
    for t in ['08:59:59','09:00:00']: assert '打卡成功' in app(args=[t])
-   assert '打卡失败' in app(args=['09:00:01'])
+   assert '打卡异常' in app(args=['09:00:01'])
+   assert '打卡异常' in app(args=['07:59:59'])
+   assert '打卡成功' in app(args=['08:00:00'])
    for t in ['abc','25:00:00']: assert '时间格式错误' in app(args=[t])
   if i==7: assert all(t in app() for t in ['100.10','89.90','140.57','330.57'])
   if i==8:
