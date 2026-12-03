@@ -6,13 +6,13 @@ import java.util.TimeZone;
 // 运行入口：使用当前时间，也可以用参数测试不同时间。
 public class Test {
     public static void main(String[] args) {
-        Attendance attendance = new Attendance();
         String name = "小明";
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm:ss");
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
         simpleDateFormat.setLenient(false);
 
         try {
+            Attendance attendance = new Attendance();
             if (args.length > 2) {
                 throw new IllegalArgumentException("参数格式：时间 姓名，例如 08:30:00 小明");
             }
@@ -27,8 +27,8 @@ public class Test {
             if (args.length == 2) {
                 name = args[1];
             }
-            System.out.println("允许打卡：" + attendance.getStart()
-                    + "～" + attendance.getEnd() + "（含端点）");
+            System.out.println("允许打卡：" + simpleDateFormat.format(attendance.getStart())
+                    + "～" + simpleDateFormat.format(attendance.getEnd()) + "（含端点）");
             System.out.println("本次时间：" + simpleDateFormat.format(now));
             attendance.checkIn(name, now);
         } catch (ParseException e) {
