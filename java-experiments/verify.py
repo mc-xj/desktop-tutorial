@@ -42,8 +42,11 @@ with tempfile.TemporaryDirectory() as tmp:
   if i==7: assert all(t in app() for t in ['100.10','89.90','140.57','330.57'])
   if i==8:
    for _ in range(20):
-    s=app(); assert sorted(map(int,re.findall('卖出第(\\d+)件',s)))==list(range(1,11))
-    assert '售卖结束，剩余0件' in s and '剩余-' not in s
+    lines=app().splitlines()
+    assert len(lines)==13, lines
+    for number,line in zip(range(10,0,-1),lines[:10]):
+     assert re.fullmatch(f'(官网|直营店|授权店) 卖出了第 {number} 个冰墩墩',line), lines
+    assert set(lines[10:])=={name+'：冰墩墩已售罄' for name in ('官网','直营店','授权店')}, lines
   checks.append(f'- 实验{i}：Java 8 兼容编译、IDEA XML 配置检查和实际运行通过。')
   print(checks[-1],flush=True)
-(root/'验证结果.md').write_text('# 高中生入门版验证结果\n\n使用 Temurin JDK 21.0.8 的 javac --release 8 编译，实际运行检查。\n\n'+'\n'.join(checks)+'\n\n检查了狼人两方胜负及非法输入；租车计费、拒绝重复出租、还车和重新出租；图形添加与移除；投票两方胜负和平局；打卡 9 点前、等于、后及非法时间；农业金额；并发售卖 20 次无重复编号或负库存。\n\n未在图形版 IDEA 中点击运行，未在实际 JDK 8 上执行。此版为教学简化版，各实验说明列出与原文差异。\n',encoding='utf-8')
+(root/'验证结果.md').write_text('# 高中生入门版验证结果\n\n使用 Temurin JDK 21.0.8 的 javac --release 8 编译，实际运行检查。\n\n'+'\n'.join(checks)+'\n\n检查了狼人两方胜负及非法输入；租车计费、拒绝重复出租、还车和重新出租；图形添加与移除；投票两方胜负和平局；打卡 9 点前、等于、后及非法时间；农业金额；并发售卖 20 次，每次编号从 10 到 1，三个平台各提示一次售罄。\n\n未在图形版 IDEA 中点击运行，未在实际 JDK 8 上执行。此版为教学简化版，各实验说明列出与原文差异。\n',encoding='utf-8')

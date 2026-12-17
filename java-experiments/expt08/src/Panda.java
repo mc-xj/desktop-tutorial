@@ -1,26 +1,43 @@
-// 三个平台同时售卖，同一份库存只有 10 件。
 public class Panda extends Thread {
-    private static int remaining = 10;
-    private static final Object LOCK = new Object();
-    public Panda(String name) { super(name); }
+
+    // 三个平台共用 10 个挂件和同一把锁。
+    static int stock = 10;
+    static final Object LOCK = new Object();
+
+    public Panda(String name) {
+        super(name);
+    }
+
     @Override
     public void run() {
         while (true) {
-            // 同一时刻，只允许一个线程检查和修改库存。
+            // 检查库存、输出编号和扣减库存要一起完成。
             synchronized (LOCK) {
-                if (remaining == 0) break;
-                int number = 11 - remaining;
-                remaining--;
-                System.out.println(getName() + "卖出第" + number + "件，剩余" + remaining + "件");
+                if (stock > 0) {
+                    System.out.println(getName() + " 卖出了第 " + stock + " 个冰墩墩");
+                    stock--;
+                } else {
+                    System.out.println(getName() + "：冰墩墩已售罄");
+                    break;
+                }
+            }
+
+            // 先释放锁，再模拟下单耗时，让其他平台可以继续售卖。
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
         }
     }
-    public static void main(String[] args) throws InterruptedException {
-        Panda a = new Panda("官网");
-        Panda b = new Panda("直营店");
-        Panda c = new Panda("授权店");
-        a.start(); b.start(); c.start(); // 启动三个线程。
-        a.join(); b.join(); c.join(); // 等它们全部结束。
-        System.out.println("售卖结束，剩余" + remaining + "件");
+
+    public static void main(String[] args) {
+        Panda panda1 = new Panda("官网");
+        Panda panda2 = new Panda("直营店");
+        Panda panda3 = new Panda("授权店");
+
+        panda1.start();
+        panda2.start();
+        panda3.start();
     }
 }
